@@ -7,17 +7,20 @@ use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\KategoriContentController;
 use App\Http\Controllers\KategoriFaqController;
+use App\Http\Controllers\KategoriPerusahaanController;
 use App\Http\Controllers\LayoutController;
 use App\Http\Controllers\NegaraController;
-use App\Http\Controllers\PerwakilanController;
 use App\Http\Controllers\PartnerController;
+use App\Http\Controllers\PerwakilanController;
 use App\Http\Controllers\ProjectCategoryController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SatuanKerjaController;
 use App\Http\Controllers\SifatInformasiController;
 use App\Http\Controllers\TagController;
+use App\Http\Controllers\UniversitasController;
 use App\Http\Controllers\VariableTemplateEmailController;
 use App\Http\Controllers\WorkflowController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -58,7 +61,26 @@ Route::get('/health', function () {
     ]);
 });
 
+Route::get('universitas/options', [UniversitasController::class, 'options']);
+Route::get('kategori-perusahaan/options', [KategoriPerusahaanController::class, 'options']);
+
 Route::middleware(['jwt.error:admin', 'check.role:super_admin,admin_pusat,admin_pustik'])->group(function () {
+    Route::prefix('universitas')->group(function () {
+        Route::get('/', [UniversitasController::class, 'index']);
+        Route::get('/{id}', [UniversitasController::class, 'detail']);
+        Route::post('/', [UniversitasController::class, 'create']);
+        Route::put('/{id}', [UniversitasController::class, 'update']);
+        Route::delete('/{id}', [UniversitasController::class, 'destroy']);
+    });
+
+    Route::prefix('kategori-perusahaan')->group(function () {
+        Route::get('/', [KategoriPerusahaanController::class, 'index']);
+        Route::get('/{id}', [KategoriPerusahaanController::class, 'detail']);
+        Route::post('/', [KategoriPerusahaanController::class, 'create']);
+        Route::put('/{id}', [KategoriPerusahaanController::class, 'update']);
+        Route::delete('/{id}', [KategoriPerusahaanController::class, 'destroy']);
+    });
+
     Route::prefix('negara')->group(function () {
         Route::get('/', [NegaraController::class, 'index']);
         Route::post('/', [NegaraController::class, 'create']);

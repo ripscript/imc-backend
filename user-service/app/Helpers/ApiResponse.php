@@ -6,6 +6,15 @@ use Illuminate\Support\Facades\Log;
 
 class ApiResponse
 {
+    public static function debugStop($data = null, $message = 'Debug Stop', $status = 422)
+    {
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'data' => $data,
+        ], $status);
+    }
+
     public static function success($data = null, $message = 'Success', $status = 200)
     {
         return response()->json([

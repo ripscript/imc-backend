@@ -24,4 +24,9 @@ class CompanyProfile extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function kategori()
+    {
+        return $this->belongsTo(MsKategoriPerusahaan::class, 'kategori_id');
+    }
 }

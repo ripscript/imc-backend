@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\MsKategoriPerusahaanSeeder;
+use Database\Seeders\MsUniversitasSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -49,5 +51,8 @@ class DatabaseSeeder extends Seeder
         $this->call(SiteSettingSeeder::class);
         $this->call(GlobalSearchIndexSeeder::class);
         $this->call(PermissionSeeder::class);
+
+        $this->call(MsUniversitasSeeder::class);
+        $this->call(MsKategoriPerusahaanSeeder::class);
     }
 }
