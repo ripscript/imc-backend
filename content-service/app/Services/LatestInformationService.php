@@ -35,6 +35,7 @@ class LatestInformationService
         $informasi->is_active = $dto->is_active;
         $informasi->created_by = $dto->created_by;
         $informasi->updated_by = $dto->updated_by;
+        $informasi->thumbnail_path = $dto->thumbnail_path;
         $informasi->save();
 
         return $informasi;

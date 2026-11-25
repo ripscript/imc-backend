@@ -15,6 +15,7 @@ class LatestInformation extends Model
         'is_active',
         'created_by',
         'updated_by',
+        'thumbnail_path'
     ];
     protected $table = 'latest_informations';
 }

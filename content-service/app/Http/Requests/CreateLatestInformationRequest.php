@@ -18,6 +18,7 @@ class CreateLatestInformationRequest extends FormRequest
             'is_active' => 'required|boolean',
             'url' => 'nullable|string',
             'publish_date' => 'required',
+            'thumbnail_path' => 'nullable|string',
         ];
     }
 }

@@ -12,7 +12,7 @@ class LatestInformationResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
-            'image_url' => $this->image_url,
+            'thumbnail_path' => $this->thumbnail_path,
             'date' => $this->date,
             'url' => $this->url,
             'is_active' => $this->is_active,
