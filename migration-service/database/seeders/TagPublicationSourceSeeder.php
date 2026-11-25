@@ -24,9 +24,9 @@ class TagPublicationSourceSeeder extends Seeder
         ]);
 
         $result_legacy_imc = $this->tagPublicationsBySource([
-            'label' => 'LEGACY_IMC',
+            'label' => 'IMC',
             'publication_table' => 'content_detail_publications_legacy_imc',
-            'tag_title' => 'Legacy IMC',
+            'tag_title' => 'IMC',
             'now' => $now,
         ]);
 

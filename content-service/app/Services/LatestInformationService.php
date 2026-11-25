@@ -18,7 +18,7 @@ class LatestInformationService
         $query = DB::table('latest_informations')
             ->select('id', 'title', 'url', 'is_active', 'publish_date');
 
-        return $this->queryService->applyFiltersAndPaginate($query, $filter, ['title']);
+        return $this->queryService->applyFiltersAndPaginate($query, $filter, ['title'], 'publish_date', ['id', 'title', 'publish_date', 'is_active']);
     }
 
     public function detail($id)
