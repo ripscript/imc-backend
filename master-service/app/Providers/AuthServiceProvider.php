@@ -22,6 +22,8 @@ class AuthServiceProvider extends ServiceProvider
         \App\Models\MsTag::class => \App\Policies\MsTagPolicy::class,
         \App\Models\MsKategoriContent::class => \App\Policies\MsKategoriContentPolicy::class,
         \App\Models\MsHoliday::class => \App\Policies\MsHolidayPolicy::class,
+        \App\Models\MsUniversitas::class => \App\Policies\UniversitasPolicy::class,
+        \App\Models\MsKategoriPerusahaan::class => \App\Policies\MsKategoriPerusahaanPolicy::class,
     ];
 
     /**

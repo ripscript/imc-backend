@@ -32,12 +32,13 @@ class QueryService
 
     public function sort(EloquentBuilder|QueryBuilder $query, QueryFilterDTO $filter, $defaultSort, array $sortable = [])
     {
-        $query->orderBy($defaultSort, 'desc');
-        
         $sortBy = $filter->sort_by;
+        $sortOrder = strtolower($filter->sort_order ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
         if ($sortBy && in_array($sortBy, $sortable, true)) {
-            $sortOrder = strtolower($filter->sort_order ?? 'asc') === 'desc' ? 'desc' : 'asc';
             $query->orderBy($sortBy, $sortOrder);
+        } else {
+            $query->orderBy($defaultSort, 'desc');
         }
 
         return $query;

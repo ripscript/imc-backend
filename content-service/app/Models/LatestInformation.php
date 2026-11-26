@@ -17,6 +17,7 @@ class LatestInformation extends Model
         'is_active',
         'created_by',
         'updated_by',
+        'LatestInformation',
     ];
 
     protected $table = 'latest_informations';

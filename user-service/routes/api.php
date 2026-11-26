@@ -49,6 +49,7 @@ Route::get('/health', function () {
 });
 
 Route::post('auth/login', [AdminAuthController::class, 'login']);
+Route::post('auth/register', [AdminAuthController::class, 'registerAdmin']);   
 Route::post('auth/sso/siinas', [SiinasAuthController::class, 'login']);
 
 Route::middleware(['jwt.error:admin'])->group(function () {

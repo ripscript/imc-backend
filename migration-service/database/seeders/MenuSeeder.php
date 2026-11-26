@@ -14,7 +14,7 @@ class MenuSeeder extends Seeder
         $this->datetime = date('Y-m-d H:i:s');
 
         // --- Menus ---
-        $berandaId = $this->createMenu([
+        $berandaId = $this->createMenuIfNotExists([
             'title' => 'Beranda',
             'slug' => 'beranda',
             'is_active' => 1,
@@ -24,7 +24,7 @@ class MenuSeeder extends Seeder
             'is_show_front' => true,
         ]);
 
-        $tentangImcId = $this->createMenu([
+        $tentangImcId = $this->createMenuIfNotExists([
             'title' => 'Tentang IMC',
             'slug' => 'tentang-imc',
             'is_active' => 1,
@@ -35,7 +35,7 @@ class MenuSeeder extends Seeder
             'is_show_side_menu' => true,
         ]);
 
-        $proyekId = $this->createMenu([
+        $proyekId = $this->createMenuIfNotExists([
             'title' => 'Proyek Kolaborasi',
             'slug' => 'proyek-kolaborasi',
             'is_active' => 1,
@@ -45,7 +45,7 @@ class MenuSeeder extends Seeder
             'is_show_front' => true,
         ]);
 
-        // $hasilId = $this->createMenu([
+        // $hasilId = $this->createMenuIfNotExists([
         //     'title' => 'Hasil Kolaborasi',
         //     'slug' => 'hasil-kolaborasi',
         //     'is_active' => 1,
@@ -55,7 +55,7 @@ class MenuSeeder extends Seeder
         //     'is_show_front' => true,
         // ]);
 
-        $showcaseId = $this->createMenu([
+        $showcaseId = $this->createMenuIfNotExists([
             'title' => 'Showcase',
             'slug' => 'showcase',
             'is_active' => 1,
@@ -65,9 +65,9 @@ class MenuSeeder extends Seeder
             'is_show_front' => true,
         ]);
 
-        $kegiatanId = $this->createMenu([
-            'title' => 'Kegiatan',
-            'slug' => 'kegiatan',
+        $agendaId = $this->createMenuIfNotExists([
+            'title' => 'Agenda',
+            'slug' => 'agenda',
             'is_active' => 1,
             'is_dedicated' => 1,
             'has_sub' => false,
@@ -75,9 +75,19 @@ class MenuSeeder extends Seeder
             'is_show_front' => true,
         ]);
 
-        $beritaId = $this->createMenu([
-            'title' => 'Berita dan Artikel',
-            'slug' => 'berita-dan-artikel',
+        $beritaId = $this->createMenuIfNotExists([
+            'title' => 'Berita dan Kegiatan',
+            'slug' => 'berita-dan-kegiatan',
+            'is_active' => 1,
+            'is_dedicated' => 1,
+            'has_sub' => false,
+            'order' => 7,
+            'is_show_front' => true,
+        ]);
+
+        $kegiatanId = $this->createMenuIfNotExists([
+            'title' => 'Kegiatan',
+            'slug' => 'kegiatan',
             'is_active' => 1,
             'is_dedicated' => 1,
             'has_sub' => false,
@@ -86,11 +96,12 @@ class MenuSeeder extends Seeder
         ]);
 
         // --- Content records for non-Beranda, non-TentangIMC menus ---
-        $this->createContentRecord($proyekId, 'project');
-        // $this->createContentRecord($hasilId, 'project'); takeout karena sama dgn showcase
-        $this->createContentRecord($showcaseId, 'showcase');
-        $this->createContentRecord($kegiatanId, 'agenda');
-        $this->createContentRecord($beritaId, 'publication');
+        $this->createContentRecordIfNotExists('App\Models\Menu', $proyekId, 'project');
+        // $this->createContentRecordIfNotExists('App\Models\Menu', $hasilId, 'project'); takeout karena sama dgn showcase
+        $this->createContentRecordIfNotExists('App\Models\Menu', $showcaseId, 'showcase');
+        $this->createContentRecordIfNotExists('App\Models\Menu', $agendaId, 'agenda');
+        $this->createContentRecordIfNotExists('App\Models\Menu', $beritaId, 'publication');
+        $this->createContentRecordIfNotExists('App\Models\Menu', $kegiatanId, 'publication');
 
         // --- Tentang IMC sub-menus ---
         $this->createTentangImcSubMenus($tentangImcId);
@@ -99,57 +110,72 @@ class MenuSeeder extends Seeder
         $this->createBerandaSections($berandaId);
     }
 
-    private function createMenu(array $data): int
+    /**
+     * Create a menu by its unique slug, or skip (return existing id) if it already exists.
+     */
+    private function createMenuIfNotExists(array $data): int
     {
+        $existing = DB::table('menus')->where('slug', $data['slug'])->first();
+
+        if ($existing) {
+            return $existing->id;
+        }
+
         $data['created_at'] = $this->datetime;
         $data['updated_at'] = $this->datetime;
 
         return DB::table('menus')->insertGetId($data);
     }
 
-    private function createSubMenu(array $data): int
+    /**
+     * Create a sub_menu by its unique (menu_id, slug) combination, or skip if it already exists.
+     */
+    private function createSubMenuIfNotExists(array $data): int
     {
+        $existing = DB::table('sub_menus')
+            ->where('menu_id', $data['menu_id'])
+            ->where('slug', $data['slug'])
+            ->first();
+
+        if ($existing) {
+            return $existing->id;
+        }
+
         $data['created_at'] = $this->datetime;
         $data['updated_at'] = $this->datetime;
 
         return DB::table('sub_menus')->insertGetId($data);
     }
 
-    private function createContentRecord(int $menuId, string $type): void
+    /**
+     * Create the Content record attached to a given parent (Menu/SubMenu), or skip if it already exists.
+     */
+    private function createContentRecordIfNotExists(string $parentType, int $parentId, string $type, array $extra = []): void
     {
+        $existing = DB::table('contents')
+            ->where('parent_type', $parentType)
+            ->where('parent_id', $parentId)
+            ->first();
+
+        if ($existing) {
+            return;
+        }
+
         $layout = DB::table('ms_layout')->where('type', $type)->first();
 
-        DB::table('contents')->insert([
-            'parent_type' => 'App\Models\Menu',
-            'parent_id' => $menuId,
+        $payload = array_merge([
+            'parent_type' => $parentType,
+            'parent_id' => $parentId,
             'type' => $type,
             'layout_id' => $layout?->id,
             'is_section' => false,
-            'is_show_home' => true,
             'is_show_tag' => true,
             'is_accessible' => true,
             'created_at' => $this->datetime,
             'updated_at' => $this->datetime,
-        ]);
-    }
+        ], $extra);
 
-    private function createSubMenuContentRecord(int $subMenuId, string $type, array $options = []): void
-    {
-        $layout = DB::table('ms_layout')->where('type', $type)->first();
-
-        DB::table('contents')->insert([
-            'parent_type' => 'App\Models\SubMenu',
-            'parent_id' => $subMenuId,
-            'type' => $type,
-            'layout_id' => $layout?->id,
-            'is_section' => false,
-            'is_show_home' => false,
-            'is_show_tag' => true,
-            'is_accessible' => true,
-            'has_additional_text' => $options['has_additional_text'] ?? false,
-            'created_at' => $this->datetime,
-            'updated_at' => $this->datetime,
-        ]);
+        DB::table('contents')->insert($payload);
     }
 
     private function createTentangImcSubMenus(int $tentangImcId): void
@@ -165,7 +191,7 @@ class MenuSeeder extends Seeder
         ];
 
         foreach ($subMenus as $subMenuData) {
-            $subMenuId = $this->createSubMenu([
+            $subMenuId = $this->createSubMenuIfNotExists([
                 'menu_id' => $tentangImcId,
                 'title' => $subMenuData['title'],
                 'slug' => $subMenuData['slug'],
@@ -175,22 +201,36 @@ class MenuSeeder extends Seeder
                 'is_show_side_menu' => true,
             ]);
 
-            $this->createSubMenuContentRecord($subMenuId, $subMenuData['type'], $subMenuData);
+            $this->createContentRecordIfNotExists('App\Models\SubMenu', $subMenuId, $subMenuData['type'], [
+                'is_show_home' => false,
+                'has_additional_text' => $subMenuData['has_additional_text'] ?? false,
+            ]);
         }
     }
 
     private function createBerandaSections(int $berandaId): void
     {
         $sections = [
-            ['title' => 'Hero', 'type' => 'hero_carousel', 'description'=> '', 'order' => 1],
-            ['title' => 'Layanan Unggulan', 'type' => 'image_link', 'description'=> 'Solusi terpadu dari pengembangan konsep hingga produksi massal yang siap bersaing di pasar.', 'order' => 2],
-            ['title' => 'Proyek Kolaborasi & Manufaktur', 'type' => 'consume', 'description'=> 'Sinergi riset, rekayasa industri, dan pengembangan komponen utama mesin manufaktur yang diproduksi oleh talenta nasional.', 'order' => 3],
-            ['title' => 'Showcase Teknologi & Hasil Karya Manufaktur', 'type' => 'consume', 'description'=> 'Eksplorasi prototipe, mesin hasil rekkayasa balik (reverse engineering), dan proyek kolaborasi teknologi karya anak bangsa binaan Indonesia Manufacturing Center (IMC)', 'order' => 4],
-            ['title' => 'Bagaimana Ekosistem IMC Bekerja untuk Industri?', 'type' => 'image_link', 'description'=> 'Indonesia Manufacturing Center (IMC) adalah jembatan akselerasi teknologi industri yang mendukung percepatan kemandirian mesin dan alat rekayasa manufaktur nasional melalui kolaborasi terstruktur akademisi, riset asosiasi, dan pelaku industri.', 'order' => 5],
-            ['title' => 'Mitra', 'type' => 'image_link', 'description'=> '', 'order' => 6],
+            ['title' => 'Hero', 'type' => 'hero_carousel', 'description' => '', 'order' => 1],
+            ['title' => 'Layanan Unggulan', 'type' => 'image_link', 'description' => 'Solusi terpadu dari pengembangan konsep hingga produksi massal yang siap bersaing di pasar.', 'order' => 2],
+            ['title' => 'Proyek Kolaborasi & Manufaktur', 'type' => 'consume', 'description' => 'Sinergi riset, rekayasa industri, dan pengembangan komponen utama mesin manufaktur yang diproduksi oleh talenta nasional.', 'order' => 3],
+            ['title' => 'Showcase Proyek Kolaborasi IMC', 'type' => 'consume', 'description' => 'Menampilkan hasil kolaborasi IMC, industri, dan perguruan tinggi dalam pengembangan prototipe, rekayasa teknologi, dan inovasi manufaktur untuk mendorong penguatan teknologi dan daya saing industri nasional.', 'order' => 4],
+            ['title' => 'Bagaimana Ekosistem IMC Bekerja untuk Industri', 'type' => 'image_link', 'description' => 'IMC merupakan ekosistem kolaborasi akademisi, lembaga riset, asosiasi, dan industri untuk mempercepat inovasi produk, transfer teknologi, serta penguasaan teknologi manufaktur guna memperkuat kemandirian industri nasional.', 'order' => 5],
+            ['title' => 'Mitra Kami', 'type' => 'image_link', 'description' => 'IMC memperkuat ekosistem industri manufaktur nasional melalui sinergi dengan industri, pemerintah, perguruan tinggi, lembaga riset, dan mitra teknologi untuk mendorong inovasi, transfer teknologi, serta daya saing industri.', 'order' => 6],
         ];
 
-        foreach ($sections as $key => $section) {
+        foreach ($sections as $section) {
+            $existing = DB::table('contents')
+                ->where('parent_type', 'App\Models\Menu')
+                ->where('parent_id', $berandaId)
+                ->where('is_section', true)
+                ->where('section_title', $section['title'])
+                ->first();
+
+            if ($existing) {
+                continue;
+            }
+
             DB::table('contents')->insert([
                 'parent_type' => 'App\Models\Menu',
                 'parent_id' => $berandaId,

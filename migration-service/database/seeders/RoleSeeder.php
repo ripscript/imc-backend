@@ -22,6 +22,14 @@ class RoleSeeder extends Seeder
                 'code' => 'industri',
                 'name' => 'Industri',
             ],
+            [
+                'code' => 'akademisi',
+                'name' => 'Akademisi',
+            ],
+            [
+                'code' => 'instansi',
+                'name' => 'Instansi',
+            ],
         ];
 
         foreach ($roles as $role) {

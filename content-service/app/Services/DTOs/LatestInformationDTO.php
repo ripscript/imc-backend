@@ -16,6 +16,8 @@ class LatestInformationDTO extends BaseDTO
 
     public ?string $updated_by;
 
+    public ?string $thumbnail_path;
+
     public function __construct(array $data = [])
     {
         $this->title = $data['title'] ?? '';
@@ -24,5 +26,6 @@ class LatestInformationDTO extends BaseDTO
         $this->publish_date = $data['publish_date'] ?? null;
         $this->created_by = $data['created_by'] ?? null;
         $this->updated_by = $data['updated_by'] ?? null;
+        $this->thumbnail_path = $data['thumbnail_path'] ?? null;
     }
 }

@@ -29,7 +29,7 @@ class SiteSettingService
         $data->youtube_url = $dto->youtube_url;
         $data->instagram_url = $dto->instagram_url;
         $data->twitter_url = $dto->twitter_url;
-        if ($dto->menu_max_show_front !== null) {
+        if ($dto->menu_max_show_front != null) {
             $data->menu_max_show_front = $dto->menu_max_show_front;
         }
         if ($dto->max_file_size !== null) {

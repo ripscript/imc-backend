@@ -62,7 +62,7 @@ class HomeService
 
     public function latestInformation()
     {
-        return LatestInformation::select('title', 'url', 'publish_date')
+        return LatestInformation::select('title', 'url', 'publish_date', 'thumbnail_path')
             ->where('is_active', true)
             ->orderBy('publish_date', 'desc')
             ->get();
