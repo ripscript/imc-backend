@@ -23,6 +23,7 @@ class UpdateSiteSettingRequest extends FormRequest
             'instagram_url' => 'nullable|string',
             'twitter_url' => 'nullable|string',
             'max_file_size' => 'nullable|integer',
+            'menu_max_show_front' => 'nullable|integer',
         ];
     }
 }

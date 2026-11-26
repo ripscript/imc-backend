@@ -208,7 +208,7 @@ class Content extends Model
         }
 
         $prefixes = [
-            'publication' => '/berita-dan-kegiatan/',
+            'publication' => '/berita-dan-artikel/',
             'repository' => '/repository/',
             'gallery' => '/galeri/',
         ];
