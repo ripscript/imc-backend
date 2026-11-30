@@ -34,6 +34,28 @@ class User extends Authenticatable implements JWTSubject
         1 => 'Terverifikasi',
     ];
 
+    const STATUS_APPROVAL_PENDING = 'pending';
+    const STATUS_APPROVAL_APPROVED = 'approved';
+    const STATUS_APPROVAL_REJECTED = 'rejected';
+    const STATUS_APPROVAL_BLOCKED = 'blocked';
+
+    const STATUS_APPROVAL_LABELS = [
+        self::STATUS_APPROVAL_PENDING => 'Menunggu Persetujuan',
+        self::STATUS_APPROVAL_APPROVED => 'Disetujui',
+        self::STATUS_APPROVAL_REJECTED => 'Ditolak',
+        self::STATUS_APPROVAL_BLOCKED => 'Diblokir',
+    ];
+
+    public function approver()
+    {
+        return $this->belongsTo(self::class, 'approved_by');
+    }
+
+    public function rejector()
+    {
+        return $this->belongsTo(self::class, 'rejected_by');
+    }
+
     const GENDER = [
         'LAKI_LAKI' => 1,
         'PEREMPUAN' => 2,
@@ -78,5 +100,10 @@ class User extends Authenticatable implements JWTSubject
             'role' => $this->role?->code,
             'permissions' => $this->getPermissionsList(),
         ];
+    }
+
+    public function getStatusApprovalLabelAttribute(): string
+    {
+        return self::STATUS_APPROVAL_LABELS[$this->approval_status] ?? '-';
     }
 }

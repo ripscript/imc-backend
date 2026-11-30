@@ -88,4 +88,49 @@ class UserController extends Controller
             throw $th;
         }
     }
+
+    public function pendingApproval(Request $request)
+    {
+        try {
+            $this->authorize('viewAny', User::class);
+
+            $data = $this->userService->pendingApproval(QueryFilterDTO::fromRequest($request));
+
+            return ApiResponse::success($data, 'Berhasil mengambil daftar pengguna menunggu persetujuan');
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
+
+    public function approve($id)
+    {
+        try {
+            $user = $this->userService->detail($id);
+            $this->authorize('update', $user);
+
+            $result = $this->userService->approve($id, auth('admin')->user());
+
+            return ApiResponse::success(new UserResource($result), 'Berhasil menyetujui pendaftaran pengguna');
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
+
+    public function reject(Request $request, $id)
+    {
+        try {
+            $user = $this->userService->detail($id);
+            $this->authorize('update', $user);
+
+            $request->validate([
+                'rejection_reason' => ['required', 'string', 'max:500'],
+            ]);
+
+            $result = $this->userService->reject($id, auth('admin')->user(), $request->input('rejection_reason'));
+
+            return ApiResponse::success(new UserResource($result), 'Berhasil menolak pendaftaran pengguna');
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
 }

@@ -61,10 +61,13 @@ Route::middleware(['jwt.error:admin'])->group(function () {
     Route::middleware(['check.role:super_admin,admin_pusat,admin_pustik'])->group(function () {
         Route::prefix('user')->group(function () {
             Route::get('/', [UserController::class, 'index']);
+            Route::get('/pending-approval', [UserController::class, 'pendingApproval']);
             Route::post('/', [UserController::class, 'create']);
             Route::put('{id}', [UserController::class, 'update']);
             Route::get('{id}', [UserController::class, 'detail']);
             Route::delete('{id}', [UserController::class, 'destroy']);
+            Route::post('{id}/approve', [UserController::class, 'approve']);
+            Route::post('{id}/reject', [UserController::class, 'reject']);
         });
 
         Route::prefix('permission')->group(function () {
