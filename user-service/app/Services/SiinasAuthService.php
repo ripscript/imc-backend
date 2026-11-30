@@ -67,6 +67,10 @@ class SiinasAuthService
             $user->password = bcrypt(Str::random(32));
         }
         $user->status = 1;
+        if (! $user->exists) {
+            $user->approval_status = User::STATUS_APPROVAL_APPROVED;
+            $user->approved_at = now();
+        }
         $user->save();
 
         // 6. Upsert CompanyProfile
