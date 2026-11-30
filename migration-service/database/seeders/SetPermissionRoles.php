@@ -6,7 +6,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class SetPermissionRoleIndustri extends Seeder
+class SetPermissionRoles extends Seeder
 {
     /**
      * Run the database seeds.
@@ -38,6 +38,13 @@ class SetPermissionRoleIndustri extends Seeder
         }
 
         foreach ($roleIds as $roleId) {
+            // Hapus permission yang terpasang di role ini tapi TIDAK ada di daftar seeder
+            DB::table('ms_role_permissions')
+                ->where('role_id', $roleId)
+                ->whereNotIn('permission_id', $permissionIds)
+                ->delete();
+
+            // Pasang permission dari daftar seeder yang belum ada
             foreach ($permissionIds as $permissionId) {
                 $exists = DB::table('ms_role_permissions')
                     ->where('role_id', $roleId)
@@ -53,6 +60,6 @@ class SetPermissionRoleIndustri extends Seeder
             }
         }
 
-        echo "Permissions assigned to roles: industri, akademisi, instansi.\n";
+        echo "Permissions synced (forced) for roles: industri, akademisi, instansi.\n";
     }
 }
