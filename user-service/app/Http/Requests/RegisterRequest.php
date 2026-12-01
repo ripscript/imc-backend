@@ -18,7 +18,7 @@ class RegisterRequest extends FormRequest
             // Informasi Login
             'account_type' => ['required', Rule::in(['industri', 'akademisi', 'instansi'])],
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => 'required|email|max:255',
             'password' => [
                 'required',
                 'string',

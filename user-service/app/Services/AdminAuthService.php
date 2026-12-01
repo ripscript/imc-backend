@@ -24,6 +24,10 @@ class AdminAuthService
             throw new AuthenticationException;
         }
 
+        if ($user->approval_status !== User::STATUS_APPROVAL_APPROVED) {
+            throw new AuthenticationException('Akun Anda belum disetujui. Silakan hubungi administrator.');
+        }
+
         LogActivity::createCustom('login admin', 'Masuk ke aplikasi', null, auth('admin')->user());
 
         return [

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\Domain\InvalidRoleException;
+use App\Exceptions\Domain\ValidationException;
 use App\Models\MsPerwakilan;
 use App\Models\MsRole;
 use App\Models\MsSatuanKerja;
@@ -188,6 +189,88 @@ class UserService
             DB::commit();
 
             return true;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
+    }
+
+    public function pendingApproval(QueryFilterDTO $filter)
+    {
+        $query = DB::table('users')
+            ->join('ms_roles', 'users.role_id', '=', 'ms_roles.id')
+            ->leftJoin('ms_satuan_kerja', 'users.satuan_kerja_id', '=', 'ms_satuan_kerja.id')
+            ->leftJoin('ms_sub_satuan_kerja', 'users.sub_satuan_kerja_id', '=', 'ms_sub_satuan_kerja.id')
+            ->leftJoin('ms_perwakilan', 'users.perwakilan_id', '=', 'ms_perwakilan.id')
+            ->select(
+                'users.id',
+                'users.name',
+                'username',
+                'email',
+                'approval_status',
+                'ms_roles.name as role',
+                'ms_satuan_kerja.name as satuan_kerja',
+                'ms_sub_satuan_kerja.name as sub_satuan_kerja',
+                'ms_perwakilan.name as perwakilan',
+                'ms_perwakilan.type as perwakilan_type',
+            )
+            ->where('users.approval_status', User::STATUS_APPROVAL_PENDING)
+            ->whereNull('users.deleted_at');
+
+        return $this->queryService->applyFiltersAndPaginate($query, $filter, [
+            'users.name', 'username', 'email', 'ms_roles.name',
+            'ms_satuan_kerja.name', 'ms_sub_satuan_kerja.name',
+            'ms_perwakilan.name', 'ms_perwakilan.type',
+        ], 'users.created_at');
+    }
+
+    public function approve($id, $approver)
+    {
+        DB::beginTransaction();
+        try {
+            $user = User::findOrFail($id);
+
+            if ($user->approval_status === User::STATUS_APPROVAL_APPROVED) {
+                throw new ValidationException('Pengguna sudah disetujui sebelumnya.');
+            }
+
+            $user->approval_status = User::STATUS_APPROVAL_APPROVED;
+            $user->status = true;
+            $user->approved_by = $approver->id;
+            $user->approved_at = now();
+            $user->rejected_by = null;
+            $user->rejection_reason = null;
+            $user->save();
+
+            DB::commit();
+
+            return $user;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
+    }
+
+    public function reject($id, $rejector, string $reason)
+    {
+        DB::beginTransaction();
+        try {
+            $user = User::findOrFail($id);
+
+            if ($user->approval_status === User::STATUS_APPROVAL_APPROVED) {
+                throw new ValidationException('Pengguna yang sudah aktif tidak bisa ditolak.');
+            }
+
+            $user->approval_status = User::STATUS_APPROVAL_REJECTED;
+            $user->status = false;
+            $user->rejected_by = $rejector->id;
+            $user->rejected_at = now();
+            $user->rejection_reason = $reason;
+            $user->save();
+
+            DB::commit();
+
+            return $user;
         } catch (\Throwable $th) {
             DB::rollBack();
             throw $th;
