@@ -7,7 +7,7 @@ use App\Models\User;
 
 class PmProjectCategoryPolicy
 {
-    protected const ALLOWED_ROLES = ['super_admin', 'admin_pusat', 'admin_pustik'];
+    protected const ALLOWED_ROLES = ['super_admin', 'admin_pusat', 'admin_pustik', 'industri', 'instansi', 'akademis'];
 
     protected function isAllowed(User $user): bool
     {

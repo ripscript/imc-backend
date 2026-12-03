@@ -61,6 +61,8 @@ class TagController extends Controller
 
     public function destroy($id)
     {
+
+        \Log::info($id);
         $this->authorize('delete', MsTag::class);
 
         $this->tagService->destroy($id);

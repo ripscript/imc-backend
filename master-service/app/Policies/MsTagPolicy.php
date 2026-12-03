@@ -34,7 +34,7 @@ class MsTagPolicy
         return $this->isAllowed($user);
     }
 
-    public function delete(User $user, MsTag $model): bool
+    public function delete(User $user): bool
     {
         return $this->isAllowed($user);
     }
